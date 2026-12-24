@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+backups/
+
+# Local development and generated reports
+*.log
+migration-reports/
+
+# Runtime media and generated audit reports
+uploads/
+reports/
+*.zip
+*.sql.gz
+*.dump

@@ -1,0 +1,1 @@
+const r=require('express').Router(),c=require('../controllers/contentAdmin.controller'),a=require('../middleware/authenticate'),z=require('../middleware/authorize');r.use(a,z('admin'));r.get('/pages',c.pages);r.get('/pages/:id',c.page);r.get('/media',c.media);r.get('/media/:id',c.mediaItem);module.exports=r;

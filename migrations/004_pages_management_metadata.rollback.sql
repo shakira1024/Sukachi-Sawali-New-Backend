@@ -1,0 +1,12 @@
+ALTER TABLE admin_page_documents
+  DROP INDEX uq_page_document_active_slug,
+  DROP INDEX idx_page_documents_trash,
+  DROP INDEX idx_page_documents_featured_media,
+  DROP COLUMN active_slug,
+  DROP COLUMN published_by,
+  DROP COLUMN published_at,
+  DROP COLUMN trashed_by,
+  DROP COLUMN trashed_at,
+  DROP COLUMN is_trashed,
+  DROP COLUMN featured_media_id,
+  DROP COLUMN description;

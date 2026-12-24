@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const controller = require('../controllers/ourTeam.controller');
+const authenticate = require('../middleware/authenticate');
+const authorize = require('../middleware/authorize');
+router.get('/public/our-team', controller.public);
+router.use('/admin/our-team', authenticate, authorize('admin'));
+router.get('/admin/our-team', controller.draft);
+router.put('/admin/our-team', controller.updatePage);
+router.post('/admin/our-team/members', controller.createMember);
+router.put('/admin/our-team/members/reorder', controller.reorder);
+router.put('/admin/our-team/members/:id', controller.updateMember);
+router.delete('/admin/our-team/members/:id', controller.deleteMember);
+module.exports = router;

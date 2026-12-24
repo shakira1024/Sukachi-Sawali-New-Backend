@@ -1,0 +1,14 @@
+const router = require('express').Router();
+const c = require('../controllers/galleryManagement.controller');
+const authenticate = require('../middleware/authenticate');
+const authorize = require('../middleware/authorize');
+router.use(authenticate, authorize('admin'));
+router.get('/gallery/collections', c.list); router.post('/gallery/collections', c.create);
+router.get('/gallery/collections/:id', c.detail); router.put('/gallery/collections/:id', c.update);
+router.post('/gallery/collections/:id/trash', c.trash); router.post('/gallery/collections/:id/restore', c.restore);
+router.get('/gallery/collections/:id/items', c.items); router.post('/gallery/collections/:id/items', c.addItems);
+router.put('/gallery/collections/:id/items/reorder', c.reorder); router.put('/gallery/collections/:id/items/:itemId', c.updateItem); router.delete('/gallery/collections/:id/items/:itemId', c.removeItem);
+router.post('/gallery/collections/:id/publish', c.publish('publish')); router.post('/gallery/collections/:id/update-published', c.publish('update-published')); router.post('/gallery/collections/:id/unpublish', c.publish('unpublish'));
+router.get('/gallery/collections/:id/revisions', c.revisions); router.get('/gallery/revisions/:revisionId', c.revision); router.post('/gallery/revisions/:revisionId/restore', c.restoreRevision);
+router.get('/gallery/categories', c.categories); router.post('/gallery/categories', c.createCategory); router.get('/gallery/categories/:id', c.category); router.put('/gallery/categories/:id', c.updateCategory); router.post('/gallery/categories/:id/trash', c.trashCategory); router.post('/gallery/categories/:id/restore', c.restoreCategory);
+module.exports = router;

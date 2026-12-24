@@ -1,0 +1,8 @@
+-- Safe rollback strategy for migration 007:
+-- 1. Restore the timestamped pre-migration SQL backup created immediately before
+--    this migration if a full schema/data rollback is required.
+-- 2. Do not run DROP COLUMN against a database that has since accepted programme
+--    edits: doing so would destroy application-owned metadata and revision history.
+-- 3. The operational rollback is to disable navigation and reclassify the five
+--    seeded records only after restoring/validating the backup in a separate DB.
+-- This file is deliberately non-destructive and contains no automatic DDL.
