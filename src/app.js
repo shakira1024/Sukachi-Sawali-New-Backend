@@ -25,6 +25,7 @@ const donationRecordsRoutes = require('./routes/donationRecords.routes');
 const contactEnquiriesRoutes = require('./routes/contactEnquiries.routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const ApiError = require('./utils/ApiError');
 
 const app = express();
 
@@ -34,8 +35,9 @@ app.use(cors({
     if (!origin || env.corsOrigins.includes(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Origin not allowed by CORS'));
+    return callback(new ApiError(403, 'Origin not allowed'));
   },
+  credentials: true,
   methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
 }));
 app.use(express.json({ limit: '1mb' }));
