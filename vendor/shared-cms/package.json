@@ -1,0 +1,9 @@
+{
+  "name": "@sukachi/shared-cms",
+  "version": "0.0.0-git.f8dad521031459ab11155dd33f1091e9cd9facdb",
+  "private": true,
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["install.cjs"],
+  "scripts": { "postinstall": "node install.cjs" }
+}

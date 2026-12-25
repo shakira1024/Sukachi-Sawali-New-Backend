@@ -2,7 +2,7 @@ const model = require('../models/pageSections.model');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { validateSectionStyle } = require('../utils/sectionStyleValidation');
-const { validateMetadata } = require('../../../shared/cms-rendering/semantic-validation');
+const { validateMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const valid = new Set(['hero-banner', 'about', 'rich-text', 'text-image', 'services-grid', 'what-we-do', 'why-choose-us', 'impact-statistics', 'gallery', 'donation-cta', 'contact', 'faq', 'button', 'spacer-divider']);
 const cleanHtml = (value) => String(value || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '').replace(/javascript\s*:/gi, '');

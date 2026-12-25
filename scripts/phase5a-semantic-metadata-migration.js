@@ -12,8 +12,8 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const env = require('../src/config/env');
 const { pool } = require('../src/config/database');
-const { DIWALI_EVENT_MAPPING } = require('../../shared/cms-rendering/semantic-mapping');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { DIWALI_EVENT_MAPPING } = require('@sukachi/shared-cms/semantic-mapping');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 const fs = require('fs');
 
 const EXPECTED_DOCUMENT_ID = 63;

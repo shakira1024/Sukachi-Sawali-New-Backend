@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const parent = {
   id: 1,

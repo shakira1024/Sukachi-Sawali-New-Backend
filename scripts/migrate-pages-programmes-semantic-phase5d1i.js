@@ -15,7 +15,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const env = require('../src/config/env');
 const { pool } = require('../src/config/database');
 const revisions = require('../src/models/pageRevisions.model');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const TARGETS = Object.freeze([
   [64, 'infrastructure-support-inverter-installation-event-sswf', '/infrastructure-support-inverter-installation-event-sswf'],

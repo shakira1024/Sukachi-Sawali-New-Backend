@@ -2,6 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const env = require('../src/config/env');
+// CORS does not depend on the database; keep this HTTP fixture isolated.
+const database = require('../src/config/database');
+database.verifyDatabaseConnection = async () => {};
 const app = require('../src/app');
 
 test('CORS allows configured origins and rejects others without leaking headers', async (t) => {
@@ -10,7 +13,7 @@ test('CORS allows configured origins and rejects others without leaking headers'
   t.after(async () => {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    await require('../src/config/database').pool.end();
+    await database.pool.end();
   });
   const base = `http://127.0.0.1:${server.address().port}`;
   const origin = env.corsOrigins[0];

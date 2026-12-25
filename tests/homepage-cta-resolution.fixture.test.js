@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const cms = require('../../shared/cms-rendering');
+const cms = require('@sukachi/shared-cms');
 
 test('service CTA uses editable URLs, safely handles relative routes and rejects legacy demo links', () => {
   const card = (url) => cms.normalizeWidget({ source: 'icon-box', content: { button: { url } } }, 'services-grid', 0, 'desktop');

@@ -7,7 +7,7 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const env = require('../src/config/env');
 const { pool } = require('../src/config/database');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 const ids = [64, 66, 128, 134, 145, 146, 147, 149, 151, 153];
 const parse = (value) => typeof value === 'string' ? JSON.parse(value || '{}') : (value || {});
 const plain = (value) => String(value || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();

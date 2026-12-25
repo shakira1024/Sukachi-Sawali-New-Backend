@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const cms = require('../../shared/cms-rendering');
+const cms = require('@sukachi/shared-cms');
 
 const iconSection = {
   id: 45, section_type: 'what-we-do', section_order: 21, is_active: 1,

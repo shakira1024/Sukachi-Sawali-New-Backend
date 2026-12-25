@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { pool } = require('../src/config/database');
 const env = require('../src/config/env');
 const revisions = require('../src/models/pageRevisions.model');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const DOCUMENT_ID = 6;
 const proposalPath = path.resolve(__dirname, '../migration-reports/phase5d1c-homepage-semantic-metadata-proposal.json');

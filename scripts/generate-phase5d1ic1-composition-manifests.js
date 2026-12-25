@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const { pool } = require('../src/config/database');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const DOCUMENTS = {
   64: { route: '/infrastructure-support-inverter-installation-event-sswf', component: 'frontend/src/components/events/inverter-event-page.tsx', css: 'frontend/src/app/globals.css (.inverter-event*)', pattern: 'dedicated event component: first section hero, section 183 media/video, section 184 campaign/galleries/donation' },

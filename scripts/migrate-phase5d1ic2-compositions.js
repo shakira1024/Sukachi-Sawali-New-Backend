@@ -13,7 +13,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const env = require('../src/config/env');
 const { pool } = require('../src/config/database');
 const revisions = require('../src/models/pageRevisions.model');
-const { validateDocumentMetadata } = require('../../shared/cms-rendering/semantic-validation');
+const { validateDocumentMetadata } = require('@sukachi/shared-cms/semantic-validation');
 
 const MANIFEST = path.resolve(__dirname, '../migration-reports/phase5d1ic1-composition-manifest-2026-12-22T04-34-04-411Z.json');
 const hash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');

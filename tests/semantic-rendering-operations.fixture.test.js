@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const cms = require('../../shared/cms-rendering');
+const cms = require('@sukachi/shared-cms');
 
 const section = (id, order, active, parent = null) => ({ id, section_order: order, is_active: active, content: { widgets: [{ id: `widget-${id}`, source: 'heading', content: { heading: `Section ${id}` } }] }, advanced: { cmsSemantic: { schemaVersion: 1, sectionId: `section-${id}`, displayName: `Section ${id}`, role: `role-${id}`, layoutVariant: 'rich-text', parentSectionId: parent, renderMode: parent ? 'nested' : 'standalone', widgetOrder: [{ widgetId: `widget-${id}`, order: 1, role: 'title' }] } } });
 
