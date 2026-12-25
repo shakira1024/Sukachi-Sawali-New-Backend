@@ -4,6 +4,10 @@
   "private": true,
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["install.cjs"],
-  "scripts": { "postinstall": "node install.cjs" }
+  "files": [
+    "*.js",
+    "*.css",
+    "*.d.ts",
+    "README.md"
+  ]
 }

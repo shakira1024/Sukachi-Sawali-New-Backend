@@ -1,0 +1,32 @@
+/* Homepage presentation overrides shared by the authenticated preview and the
+   published CMS candidate.  Section spacing is intentionally owned once here
+   so adjacent white sections do not double their vertical whitespace. */
+.cms-homepage-presentation .home-section {
+  padding-block: 3.75rem;
+}
+
+.cms-homepage-presentation .home-what-we-do__cards span {
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+/* Imported legacy widgets do not all carry an icon value.  Give only empty
+   legacy circles a neutral, semantic fallback; configured icons still win. */
+.cms-homepage-presentation .home-what-we-do__cards span:empty::before {
+  font-family: Arial, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cms-homepage-presentation .home-what-we-do__cards article:nth-child(1) span:empty::before { content: "\1F4DA"; }
+.cms-homepage-presentation .home-what-we-do__cards article:nth-child(2) span:empty::before { content: "\2713"; }
+.cms-homepage-presentation .home-what-we-do__cards article:nth-child(3) span:empty::before { content: "+"; }
+
+@media (max-width: 768px) {
+  .cms-homepage-presentation .home-section { padding-block: 2.5rem; }
+}
+
+@media (max-width: 560px) {
+  .cms-homepage-presentation .home-section { padding-block: 1.875rem; }
+}
