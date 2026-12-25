@@ -18,18 +18,18 @@ function simulate(app, options = {}) {
     mkdtempSync: () => temp,
     chmodSync: (name, mode) => modes.set(name, mode),
     writeFileSync: (name, value, options) => { writes.set(name, String(value)); if (options?.mode) modes.set(name, options.mode); },
-    existsSync: () => true,
+    existsSync: () => !options.missingFiles,
     cpSync: () => {},
     rmSync: (name) => { removed.push(name); for (const key of writes.keys()) if (key.startsWith(name + '/')) writes.delete(key); },
   };
-  const fakeProcess = { platform: 'linux', env: { ...(options.secret ? { SHARED_CMS_SSH_PRIVATE_KEY: fakeKey, SHARED_CMS_GIT_URL: 'git@github.com:shakira1024/Sukachi-Sawali-New-Shared.git' } : {}) }, exitCode: 0 };
+  const fakeProcess = { platform: 'linux', env: { ...(options.secret ? { SHARED_CMS_SSH_PRIVATE_KEY: options.invalidKey ? 'not-a-key' : fakeKey, SHARED_CMS_GIT_URL: 'git@github.com:shakira1024/Sukachi-Sawali-New-Shared.git' } : {}), ...(options.missingUrl ? { SHARED_CMS_GIT_URL: '' } : {}) }, exitCode: 0 };
   const fakeRequire = (name) => {
     if (name === 'node:fs') return memoryFs;
     if (name === 'node:os') return { tmpdir: () => '/tmp' };
     if (name === 'node:path') return path.posix;
     if (name === 'node:child_process') return { execFileSync: (_cmd, args, config) => {
       calls.push({ args, env: { ...config.env }, files: new Map(writes) });
-      if (options.fail && args.includes('fetch')) throw new Error(fakeKey);
+      if ((options.fail && args.includes('fetch')) || (options.failStage && args.includes(options.failStage))) { const error = new Error(fakeKey); error.stderr = options.stderr || fakeKey; throw error; }
       return args.includes('rev-parse') ? revision : '';
     } };
     throw new Error('Unexpected module');
@@ -62,4 +62,31 @@ for (const app of apps) test(`${app}: SSH secret is restricted and removed on su
   assert.ok(!failure.logs.join('\n').includes(fakeKey));
   const local = simulate(app);
   assert.equal(local.calls[0].env.GIT_SSH_COMMAND, undefined);
+});
+
+for (const app of apps) test(`${app}: stage diagnostics are safe and distinguish common failures`, () => {
+  const scenarios = [
+    [{ secret: true, missingUrl: true }, 'SHARED_GIT_URL_MISSING'],
+    [{ secret: true, invalidKey: true }, 'SHARED_KEY_FORMAT_INVALID'],
+    [{ secret: true, failStage: 'init' }, 'SHARED_GIT_INIT_FAILED'],
+    [{ secret: true, failStage: 'fetch', stderr: 'Permission denied (publickey)' }, 'SHARED_AUTH_FAILED'],
+    [{ secret: true, failStage: 'fetch', stderr: 'Host key verification failed' }, 'SHARED_HOST_KEY_FAILED'],
+    [{ secret: true, failStage: 'fetch', stderr: 'Could not resolve hostname' }, 'SHARED_NETWORK_FAILED'],
+    [{ secret: true, failStage: 'fetch', stderr: 'fatal: remote error: upload-pack: not our ref' }, 'SHARED_FETCH_FAILED'],
+    [{ secret: true, failStage: 'checkout' }, 'SHARED_CHECKOUT_FAILED'],
+    [{ secret: true, missingFiles: true }, 'SHARED_FILES_FAILED'],
+  ];
+  for (const [options, expected] of scenarios) {
+    const result = simulate(app, options);
+    assert.equal(result.fakeProcess.exitCode, 1, expected);
+    assert.ok(result.logs.join('\n').includes(expected), expected);
+    assert.ok(!result.logs.join('\n').includes(fakeKey));
+    assert.ok(!result.logs.join('\n').includes(options.stderr || 'nonexistent raw stderr'));
+    if (!options.missingUrl) assert.ok(result.removed.includes(result.temp), expected);
+  }
+  const local = simulate(app);
+  assert.ok(local.logs.join('\n').includes('git_url_available=false ssh_private_key_available=false mode=HTTPS'));
+  assert.ok(local.logs.join('\n').includes('SHARED_SECRET_MISSING'));
+  const ssh = simulate(app, { secret: true });
+  assert.ok(ssh.logs.join('\n').includes('git_url_available=true ssh_private_key_available=true mode=SSH'));
 });
