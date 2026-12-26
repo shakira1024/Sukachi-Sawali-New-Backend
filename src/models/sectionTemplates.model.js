@@ -1,7 +1,7 @@
 const { pool } = require('../config/database');
 const revisions = require('./pageRevisions.model');
 
-const parseJson = (value) => (typeof value === 'string' ? JSON.parse(value) : value);
+const { parseDatabaseJson: parseJson } = require('../utils/databaseJson');
 
 const normalize = (template) => ({
   ...template,

@@ -1,6 +1,6 @@
 const { pool } = require('../config/database');
 
-const parseJson = (value) => (typeof value === 'string' ? JSON.parse(value) : value);
+const { parseDatabaseJson: parseJson, parseSnapshot } = require('../utils/databaseJson');
 
 const readSnapshot = async (connection, documentId, adminId, description, revisionType = 'draft') => {
   const [[document]] = await connection.execute(
@@ -54,7 +54,7 @@ const list = async (documentId) => {
     [documentId],
   );
   return rows.map((row, index) => {
-    const snapshot = parseJson(row.snapshot);
+    const snapshot = parseSnapshot(row.snapshot, 'revision snapshot');
     return {
       ...row,
       revision_number: rows.length - index,
@@ -70,7 +70,7 @@ const find = async (revisionId) => {
     [revisionId],
   );
   if (!row) return null;
-  return { ...row, snapshot: parseJson(row.snapshot) };
+  return { ...row, snapshot: parseSnapshot(row.snapshot, 'revision snapshot') };
 };
 
 const compare = async (documentId, fromId, toId) => {
@@ -108,7 +108,7 @@ const restore = async (revisionId, adminId) => {
       [revisionId],
     );
     if (!revision) return null;
-    const snapshot = parseJson(revision.snapshot);
+    const snapshot = parseSnapshot(revision.snapshot, 'revision snapshot');
     if (!Array.isArray(snapshot.sections)) throw new Error('Invalid revision snapshot');
 
     await readSnapshot(connection, revision.document_id, adminId, `Before restoring revision #${revision.id}`);

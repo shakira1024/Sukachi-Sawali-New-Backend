@@ -1,5 +1,6 @@
 const { pool } = require('../config/database');
 const revisions = require('./pageRevisions.model');
+const { parseDatabaseJson, parseSnapshot } = require('../utils/databaseJson');
 
 // CMS document IDs are the only runtime identity for the Page Builder.  A
 // legacy WordPress page ID is kept solely as an adoption/migration reference.
@@ -67,9 +68,9 @@ const comparable = (section) => ({
   section_type: section.section_type,
   section_order: Number(section.section_order),
   is_active: Number(section.is_active),
-  content: typeof section.content === 'string' ? JSON.parse(section.content || '{}') : section.content || {},
-  style: typeof section.style === 'string' ? JSON.parse(section.style || '{}') : section.style || {},
-  advanced: typeof section.advanced === 'string' ? JSON.parse(section.advanced || '{}') : section.advanced || {},
+  content: parseDatabaseJson(section.content, { field: 'section content', fallback: {} }),
+  style: parseDatabaseJson(section.style, { field: 'section style', fallback: {} }),
+  advanced: parseDatabaseJson(section.advanced, { field: 'section advanced settings', fallback: {} }),
 });
 
 // Publishing state is derived from the latest immutable published snapshot;
@@ -78,8 +79,7 @@ const sections = async (documentId) => {
   const [rows] = await pool.execute('SELECT * FROM admin_page_sections WHERE document_id=? ORDER BY section_order', [documentId]);
   const [[published]] = await pool.execute("SELECT snapshot FROM admin_page_revisions WHERE document_id=? AND revision_type='published' ORDER BY id DESC LIMIT 1", [documentId]);
   if (!published) return rows.map((section) => ({ ...section, publishing_status: 'draft' }));
-  let snapshotSections = [];
-  try { snapshotSections = JSON.parse(published.snapshot).sections || []; } catch { snapshotSections = []; }
+  const snapshotSections = parseDatabaseJson(parseSnapshot(published.snapshot).sections, { field: 'published snapshot sections', expected: 'array', required: true });
   return rows.map((section, index) => {
     const before = snapshotSections[index];
     const unchanged = before && JSON.stringify(comparable(section)) === JSON.stringify(comparable(before));
@@ -140,7 +140,8 @@ const duplicate = (id, adminId) => withTransaction(async (connection) => {
   if (!section) return null;
   await revisions.readSnapshot(connection, section.document_id, adminId, 'Before duplicating section');
   const [[position]] = await connection.execute('SELECT COALESCE(MAX(section_order),0)+1 n FROM admin_page_sections WHERE document_id=? FOR UPDATE', [section.document_id]);
-  const [result] = await connection.execute('INSERT INTO admin_page_sections(document_id,section_type,section_order,is_active,content,style,advanced,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?)', [section.document_id, section.section_type, position.n, section.is_active, section.content, section.style, section.advanced, adminId, adminId]);
+  const json = (value, field) => value == null ? value : JSON.stringify(parseDatabaseJson(value, { field }));
+  const [result] = await connection.execute('INSERT INTO admin_page_sections(document_id,section_type,section_order,is_active,content,style,advanced,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?)', [section.document_id, section.section_type, position.n, section.is_active, json(section.content, 'section content'), json(section.style, 'section style'), json(section.advanced, 'section advanced settings'), adminId, adminId]);
   await connection.execute('UPDATE admin_page_documents SET version=version+1 WHERE id=?', [section.document_id]);
   return result.insertId;
 });
@@ -152,7 +153,7 @@ const orderColumnLimit = async (connection) => {
   return /unsigned/i.test(String(column?.column_type || '')) ? (type === 'bigint' ? Number.MAX_SAFE_INTEGER : (base * 2) + 1) : base;
 };
 const reorderError = (code, message) => { const error = new Error(message); error.code = code; return error; };
-const semantic = (section) => { try { return JSON.parse(section.advanced || '{}').cmsSemantic || null; } catch { return null; } };
+const semantic = (section) => parseDatabaseJson(section.advanced, { field: 'section advanced settings', fallback: {} })?.cmsSemantic || null;
 // A semantic parent composition must remain ahead of, and contiguous with,
 // its descendants. Sibling order may change, but a child cannot be moved into
 // another composition through a direct API request.

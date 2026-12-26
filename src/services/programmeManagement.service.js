@@ -1,6 +1,7 @@
 const { pool } = require('../config/database');
 const revisions = require('../models/pageRevisions.model');
 const env = require('../config/env');
+const { parseSnapshot } = require('../utils/databaseJson');
 
 const reserved = new Set(['admin','api','login','dashboard','modules','media','pages','page-builder','programmes','uploads']);
 const slugify = (value) => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -89,7 +90,7 @@ const update = async (id, payload, adminId) => {
 
 const publicNavigation = async () => {
   const [rows] = await pool.execute(`SELECT r.snapshot FROM admin_page_revisions r JOIN admin_page_documents d ON d.id=r.document_id WHERE d.document_type='programme' AND d.status='published' AND d.is_trashed=0 AND r.revision_type='published' AND r.id=(SELECT r2.id FROM admin_page_revisions r2 WHERE r2.document_id=d.id AND r2.revision_type='published' ORDER BY r2.id DESC LIMIT 1) ORDER BY r.id`);
-  return rows.map(({ snapshot }) => typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot).map((snapshot) => snapshot.document || {}).filter((document) => Number(document.show_in_programmes_navigation) === 1 && document.document_type === 'programme' && document.navigation_label && document.slug).sort((a,b) => Number(a.navigation_order || 0) - Number(b.navigation_order || 0) || String(a.navigation_label).localeCompare(String(b.navigation_label)) || Number(a.id) - Number(b.id)).map((document) => ({ documentId: Number(document.id), navigationLabel: document.navigation_label, slug: document.slug, navigationOrder: Number(document.navigation_order || 0) }));
+  return rows.map(({ snapshot }) => parseSnapshot(snapshot)).map((snapshot) => snapshot.document || {}).filter((document) => Number(document.show_in_programmes_navigation) === 1 && document.document_type === 'programme' && document.navigation_label && document.slug).sort((a,b) => Number(a.navigation_order || 0) - Number(b.navigation_order || 0) || String(a.navigation_label).localeCompare(String(b.navigation_label)) || Number(a.id) - Number(b.id)).map((document) => ({ documentId: Number(document.id), navigationLabel: document.navigation_label, slug: document.slug, navigationOrder: Number(document.navigation_order || 0) }));
 };
 
 module.exports = { create, find, list, publicNavigation, update };

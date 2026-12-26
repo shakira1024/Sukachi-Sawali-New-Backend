@@ -3,7 +3,8 @@ const env = require('../config/env');
 const revisions = require('./pageRevisions.model');
 
 const DOCUMENT_ID = 129;
-const parse = (value, fallback = {}) => { try { return typeof value === 'string' ? JSON.parse(value) : (value || fallback); } catch { return fallback; } };
+const { parseDatabaseJson, parseSnapshot } = require('../utils/databaseJson');
+const parse = (value, fallback = {}) => parseDatabaseJson(value, { fallback });
 const mediaUrl = (path) => path ? `${env.media.publicBaseUrl}/${String(path).replaceAll('\\', '/')}` : null;
 const memberWidget = (section) => (parse(section.content).widgets || []).find((widget) => widget.type === 'services-grid' || widget.source === 'elementskit-image-box');
 // Page Builder edits rich-text widgets through `richText`. The legacy
@@ -83,5 +84,5 @@ async function mutateMember(action, input, adminId) {
   } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
 }
 
-async function published() { const connection = await pool.getConnection(); try { const doc = await document(connection); if (!doc || doc.status !== 'published') return null; const [[revision]] = await connection.execute("SELECT snapshot FROM admin_page_revisions WHERE document_id=? AND revision_type='published' ORDER BY id DESC LIMIT 1", [DOCUMENT_ID]); if (!revision) return null; const snapshot = parse(revision.snapshot); const publishedDocument = { ...snapshot.document }; if (publishedDocument.featured_media_id) { const media = await mediaExists(connection, publishedDocument.featured_media_id); publishedDocument.featured_storage_path = media.storage_path; } return presentation(publishedDocument, snapshot.sections || [], true); } finally { connection.release(); } }
+async function published() { const connection = await pool.getConnection(); try { const doc = await document(connection); if (!doc || doc.status !== 'published') return null; const [[revision]] = await connection.execute("SELECT snapshot FROM admin_page_revisions WHERE document_id=? AND revision_type='published' ORDER BY id DESC LIMIT 1", [DOCUMENT_ID]); if (!revision) return null; const snapshot = parseSnapshot(revision.snapshot); const publishedDocument = { ...snapshot.document }; if (publishedDocument.featured_media_id) { const media = await mediaExists(connection, publishedDocument.featured_media_id); publishedDocument.featured_storage_path = media.storage_path; } return presentation(publishedDocument, snapshot.sections || [], true); } finally { connection.release(); } }
 module.exports = { DOCUMENT_ID, draft, mutateMember, published, updatePage };

@@ -2,6 +2,7 @@ const { pool } = require('../config/database');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const env = require('../config/env');
+const { parseSnapshot } = require('../utils/databaseJson');
 
 /** Published snapshots retain media IDs for immutability. Resolve them in one
  * public, read-only batch so presentation clients never need Admin media APIs. */
@@ -23,7 +24,12 @@ exports.page = asyncHandler(async (req, res) => {
   if (!document) throw new ApiError(404, 'Published page not found.');
   const [[revision]] = await pool.execute("SELECT snapshot FROM admin_page_revisions WHERE document_id=? AND revision_type='published' ORDER BY id DESC LIMIT 1", [document.id]);
   if (!revision) throw new ApiError(404, 'Published page content not found.');
-  const snapshot = JSON.parse(revision.snapshot);
+  const snapshot = parseSnapshot(revision.snapshot);
+  if (!snapshot.document || typeof snapshot.document !== 'object' || Array.isArray(snapshot.document) || !Array.isArray(snapshot.sections)) {
+    const error = new Error('Invalid published snapshot structure.');
+    error.code = 'INVALID_DATABASE_JSON';
+    throw error;
+  }
   const documentSnapshot = { ...snapshot.document, status: 'published' };
   if (documentSnapshot.featured_media_id) {
     const [[media]] = await pool.execute('SELECT storage_path FROM cms_media_assets WHERE id=? AND is_public=1 AND is_trashed=0', [documentSnapshot.featured_media_id]);
